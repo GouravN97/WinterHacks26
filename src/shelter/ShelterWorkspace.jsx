@@ -37,7 +37,8 @@ export default function ShelterWorkspace({ driveId, onBack }) {
 
       {!isApiConfigured && <p className="intro">The shelter workspace needs the live board. Set VITE_API_URL (see .env.example).</p>}
       {error && <p className="notice error" role="alert">{error}</p>}
-      {isApiConfigured && !error && !shelterId && <p className="intro">Getting the board ready…</p>}
+      {isApiConfigured && !driveId && <p className="intro">No drive is linked. Start a demo drive from the landing page, or open a shared drive link.</p>}
+      {isApiConfigured && driveId && !error && !shelterId && <p className="intro">Getting the board ready…</p>}
 
       {shelterId && (
         <>
