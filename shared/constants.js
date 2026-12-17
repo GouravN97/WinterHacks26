@@ -4,7 +4,7 @@ export const ROLE_OPTIONS = [
   { value: 'organizer', label: 'Drive organizer' },
 ];
 
-export const ITEM_TYPES = ['blankets'];
+export const ITEM_TYPES = ['blankets', 'jackets', 'sweaters', 'socks'];
 
 export const RUN_STATUS = Object.freeze({
   AVAILABLE: 'available',

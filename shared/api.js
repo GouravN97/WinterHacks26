@@ -1,6 +1,6 @@
 import { API_ERROR_MESSAGES } from './constants.js';
 
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env?.VITE_API_URL ?? '').replace(/\/$/, '');
 
 function pause(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -19,8 +19,8 @@ function pause(ms, signal) {
 }
 
 export class ApiError extends Error {
-  constructor(code, details = {}) {
-    super(API_ERROR_MESSAGES[code] ?? 'Something went wrong. Please try again.');
+  constructor(code, details = {}, serverMessage) {
+    super(serverMessage ?? API_ERROR_MESSAGES[code] ?? 'Something went wrong. Please try again.');
     this.name = 'ApiError';
     this.code = code;
     this.details = details;
@@ -50,8 +50,9 @@ export async function apiRequest(path, { signal, retries, ...options } = {}) {
 
   const payload = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {
-    const error = payload?.error ?? payload?.code ?? 'REQUEST_FAILED';
-    throw new ApiError(error, payload?.details ?? {});
+    const code = payload?.code ?? payload?.error ?? 'REQUEST_FAILED';
+    const { code: _code, error: _error, message, ...details } = payload ?? {};
+    throw new ApiError(code, payload?.details ?? details, message);
   }
   return payload;
 }
