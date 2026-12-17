@@ -1,0 +1,22 @@
+# sam build && sam deploy                       -> your own test stack (blanket-dev)
+# sam build && sam deploy --config-env live     -> the live stack judges see (Role 2's account only)
+version = 0.1
+
+[default.global.parameters]
+region = "ap-south-1"
+
+[default.deploy.parameters]
+stack_name = "blanket-dev"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+
+[live.global.parameters]
+region = "ap-south-1"
+
+[live.deploy.parameters]
+stack_name = "blanket-live"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+# add: parameter_overrides = "AlertEmail=you@example.com"  to get alarm and budget emails

@@ -1,0 +1,388 @@
+{
+  "driveId": "demo",
+  "serverTime": 1797585000000,
+  "itemTypes": [
+    "blankets",
+    "jackets",
+    "sweaters",
+    "socks"
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "name": "Lajpat Nagar collection point",
+      "lat": 28.5677,
+      "lng": 77.2433
+    },
+    {
+      "id": "p2",
+      "name": "Karol Bagh collection point",
+      "lat": 28.6519,
+      "lng": 77.1909
+    },
+    {
+      "id": "p3",
+      "name": "Mayur Vihar collection point",
+      "lat": 28.608,
+      "lng": 77.2937
+    }
+  ],
+  "shelters": [
+    {
+      "id": "s1",
+      "name": "Shelter A, Kashmere Gate",
+      "lat": 28.6675,
+      "lng": 77.228,
+      "phone": "+91 90000 00001"
+    },
+    {
+      "id": "s2",
+      "name": "Shelter B, Sarai Kale Khan",
+      "lat": 28.589,
+      "lng": 77.256,
+      "phone": "+91 90000 00002"
+    },
+    {
+      "id": "s3",
+      "name": "Shelter C, Nizamuddin",
+      "lat": 28.5933,
+      "lng": 77.2507,
+      "phone": "+91 90000 00003"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "b1",
+      "pointId": "p1",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "claimed",
+      "runId": "r-asha"
+    },
+    {
+      "id": "b2",
+      "pointId": "p1",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b3",
+      "pointId": "p1",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b4",
+      "pointId": "p1",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b5",
+      "pointId": "p1",
+      "itemType": "jackets",
+      "qty": 5,
+      "status": "picked_up",
+      "runId": "r-ravi"
+    },
+    {
+      "id": "b6",
+      "pointId": "p1",
+      "itemType": "jackets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b7",
+      "pointId": "p1",
+      "itemType": "sweaters",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b8",
+      "pointId": "p2",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "delivered",
+      "runId": "r-meera"
+    },
+    {
+      "id": "b9",
+      "pointId": "p2",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b10",
+      "pointId": "p2",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b11",
+      "pointId": "p2",
+      "itemType": "sweaters",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b12",
+      "pointId": "p2",
+      "itemType": "sweaters",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b13",
+      "pointId": "p2",
+      "itemType": "socks",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b14",
+      "pointId": "p2",
+      "itemType": "socks",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b15",
+      "pointId": "p3",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b16",
+      "pointId": "p3",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b17",
+      "pointId": "p3",
+      "itemType": "blankets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b18",
+      "pointId": "p3",
+      "itemType": "jackets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b19",
+      "pointId": "p3",
+      "itemType": "jackets",
+      "qty": 5,
+      "status": "available"
+    },
+    {
+      "id": "b20",
+      "pointId": "p3",
+      "itemType": "socks",
+      "qty": 5,
+      "status": "available"
+    }
+  ],
+  "needs": [
+    {
+      "cutAt": null,
+      "shelterId": "s1",
+      "itemType": "blankets",
+      "requested": 20,
+      "remaining": 15,
+      "delivered": 0
+    },
+    {
+      "cutAt": 1797584880000,
+      "shelterId": "s1",
+      "itemType": "jackets",
+      "requested": 0,
+      "remaining": -5,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s1",
+      "itemType": "sweaters",
+      "requested": 0,
+      "remaining": 0,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s1",
+      "itemType": "socks",
+      "requested": 0,
+      "remaining": 0,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s2",
+      "itemType": "blankets",
+      "requested": 15,
+      "remaining": 11,
+      "delivered": 4
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s2",
+      "itemType": "jackets",
+      "requested": 0,
+      "remaining": 0,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s2",
+      "itemType": "sweaters",
+      "requested": 10,
+      "remaining": 10,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s2",
+      "itemType": "socks",
+      "requested": 5,
+      "remaining": 5,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s3",
+      "itemType": "blankets",
+      "requested": 10,
+      "remaining": 10,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s3",
+      "itemType": "jackets",
+      "requested": 5,
+      "remaining": 5,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s3",
+      "itemType": "sweaters",
+      "requested": 0,
+      "remaining": 0,
+      "delivered": 0
+    },
+    {
+      "cutAt": null,
+      "shelterId": "s3",
+      "itemType": "socks",
+      "requested": 10,
+      "remaining": 10,
+      "delivered": 0
+    }
+  ],
+  "runs": [
+    {
+      "id": "r-asha",
+      "bundleId": "b1",
+      "shelterId": "s1",
+      "itemType": "blankets",
+      "qty": 5,
+      "volunteer": "Asha",
+      "phone": "+91 90000 10001",
+      "status": "claimed",
+      "claimedAt": 1797584700000,
+      "expiresAt": 1797586500000
+    },
+    {
+      "id": "r-ravi",
+      "bundleId": "b5",
+      "shelterId": "s1",
+      "itemType": "jackets",
+      "qty": 5,
+      "volunteer": "Ravi",
+      "phone": "+91 90000 10002",
+      "status": "picked_up",
+      "claimedAt": 1797584520000,
+      "expiresAt": null
+    },
+    {
+      "id": "r-meera",
+      "bundleId": "b8",
+      "shelterId": "s2",
+      "itemType": "blankets",
+      "qty": 5,
+      "volunteer": "Meera",
+      "phone": "+91 90000 10003",
+      "status": "delivered",
+      "claimedAt": 1797584400000,
+      "received": 4,
+      "deliveredAt": 1797584940000,
+      "expiresAt": null
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-18T09:09:00.000Z",
+      "type": "delivered",
+      "message": "4 of 5 blankets arrived"
+    },
+    {
+      "time": "2026-12-18T09:08:00.000Z",
+      "type": "need_changed",
+      "message": "jackets: 10 to 0"
+    },
+    {
+      "time": "2026-12-18T09:05:00.000Z",
+      "type": "rejected",
+      "message": "Ravi's claim was refused: already taken"
+    },
+    {
+      "time": "2026-12-18T09:05:00.000Z",
+      "type": "claimed",
+      "message": "Asha claimed 5 blankets"
+    },
+    {
+      "time": "2026-12-18T09:04:00.000Z",
+      "type": "picked_up",
+      "message": "Ravi picked up 5 jackets"
+    },
+    {
+      "time": "2026-12-18T09:02:00.000Z",
+      "type": "claimed",
+      "message": "Ravi claimed 5 jackets"
+    },
+    {
+      "time": "2026-12-17T14:24:20.787Z",
+      "type": "seeded",
+      "message": "The drive started"
+    }
+  ],
+  "offers": [
+    {
+      "runId": "r-ravi",
+      "volunteer": "Ravi",
+      "phone": "+91 90000 10002",
+      "itemType": "jackets",
+      "qty": 5,
+      "fromShelterId": "s1",
+      "toShelterId": "s3",
+      "km": 8.5,
+      "surplus": false,
+      "since": 1797584880000
+    }
+  ],
+  "stockOk": true
+}

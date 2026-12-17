@@ -5,6 +5,7 @@ import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { TABLE, db, pk, getDriveItems, takeRetries } from './stock/core.mjs';
 import { claim } from './stock/claim.mjs';
 import { check } from './stock/runs.mjs';
+import { emit } from './metrics.mjs';
 
 const PEOPLE = 20;
 
@@ -30,8 +31,11 @@ export async function raceTest() {
 
 export async function handler() {
   try {
-    const result = await raceTest();
-    // Role 2: log ClaimWon, ClaimRefused and ConflictRetries from "result" here.
+    const started = Date.now();
+    const result = { ...await raceTest(), ms: Date.now() - started };
+    emit({ ClaimWon: result.won, ClaimRefused: result.refused, ConflictRetries: result.retries,
+      RaceTests: 1, RaceTestFailures: result.checkOk && result.won === 1 ? 0 : 1 },
+    { ClaimRefused: { Reason: 'BUNDLE_TAKEN' } });
     return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(result) };
   } catch (err) {
     console.error(err);

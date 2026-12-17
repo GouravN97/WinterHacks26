@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/stock.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/stock.test.mjs",
+    "test:unit": "node --test tests/platform.test.mjs",
+    "sample-board": "node scripts/sample-board.mjs > sample/board.json"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1192.0",
