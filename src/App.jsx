@@ -66,10 +66,9 @@ export default function App() {
           {startError && <p className="start-feedback" role="status">{startError}</p>}
         </section>
       ) : role === 'volunteer' ? (
-        <VolunteerBoard onBack={() => setRole('')} />
-      ) : role === 'shelter' ? (
-        <ShelterWorkspace onBack={() => setRole('')} />
         <VolunteerBoard driveId={driveId} onBack={() => setRole('')} onCopyLink={handleCopyLink} />
+      ) : role === 'shelter' ? (
+        <ShelterWorkspace driveId={driveId} onBack={() => setRole('')} />
       ) : (
         <section className="welcome">
           <button className="back" onClick={() => setRole('')}>← Change role</button>
