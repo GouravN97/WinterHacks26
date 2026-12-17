@@ -5,10 +5,3 @@ dist/
 .env.*.local
 .DS_Store
 *.log
-node_modules/
-package-lock.json
-dist/
-.env.local
-.env.*.local
-.DS_Store
-*.log
