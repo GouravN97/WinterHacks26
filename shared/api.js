@@ -87,3 +87,18 @@ export async function claimBundle({ driveId, bundleId, shelterId, volunteer, pho
   }
   throw lastError;
 }
+
+/** Pickup, release and reroute are idempotent in the stock API, so retrying the same action is safe. */
+export async function runAction(driveId, runId, action, body = {}, { signal, maxAttempts = 3 } = {}) {
+  const allowed = new Set(['pickup', 'release', 'reroute']);
+  if (!allowed.has(action)) throw new TypeError(`Unsupported run action: ${action}`);
+  const path = `/api/drives/${encodeURIComponent(driveId)}/runs/${encodeURIComponent(runId)}/${action}`;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await postJson(path, body, { signal });
+    } catch (error) {
+      if (!['BUSY', 'NETWORK_ERROR'].includes(error.code) || attempt >= maxAttempts - 1) throw error;
+      await pause(300 * (2 ** attempt), signal);
+    }
+  }
+}
