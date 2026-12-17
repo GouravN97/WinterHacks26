@@ -1,0 +1,73 @@
+/* Colours from wool kambals: maroon, navy and mustard on a cold grey morning.
+   Fonts come from the shared styles. */
+.race {
+  --race-ink: #14233b;
+  --race-quiet: #4a5a70;
+  --race-page: #e7edf2;
+  --race-wool: #8a2b3a;
+  --race-undyed: #bcc7d2;
+  --race-gold: #eaa91f;
+  --race-good: #17603f;
+  --race-bad: #a1231f;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--race-page);
+  color: var(--race-ink);
+  text-align: left;
+}
+.race > * { max-width: 68rem; margin-inline: auto; }
+.race h1 { margin: 0; font-size: clamp(1.9rem, min(4.6vw, 8vh), 3.4rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; color: inherit; }
+.race-intro p { max-width: 38rem; margin: 0.9rem 0 1.4rem; font-size: 1.15rem; line-height: 1.5; color: var(--race-quiet); }
+.race button {
+  min-height: 3.25rem; padding: 0 1.6rem; border: 0; border-radius: 0.4rem;
+  background: var(--race-ink); color: #fff; font: inherit; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+}
+.race button:hover { background: #23395c; }
+.race button:focus-visible { outline: 3px solid var(--race-gold); outline-offset: 3px; }
+.race button:disabled { background: var(--race-quiet); cursor: progress; }
+
+/* The blanket: one stripe per claim, with a fringe at both ends. */
+.race-blanket { position: relative; display: flex; gap: 2px; margin-block: 2.2rem 1.9rem; height: clamp(7rem, min(15vw, 21vh), 10.5rem); }
+.race-blanket::before, .race-blanket::after {
+  content: ''; position: absolute; inset-inline: 0; height: 12px;
+  background: repeating-linear-gradient(90deg, var(--race-quiet) 0 2px, transparent 2px 8px); opacity: 0.55;
+}
+.race-blanket::before { top: -14px; }
+.race-blanket::after { bottom: -14px; }
+.race-stripe {
+  flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.5rem;
+  background: var(--race-wool); color: #fff; font-size: clamp(0.65rem, 1.3vw, 0.95rem); font-weight: 600;
+  font-variant-numeric: tabular-nums; transition: flex-grow 420ms ease-out, background-color 260ms ease-out;
+}
+.race[data-phase='done'] .race-stripe { background: var(--race-undyed); color: var(--race-ink); }
+.race[data-phase='done'] .race-won { flex-grow: 4; background: var(--race-gold); font-size: clamp(1.1rem, 3vw, 2rem); line-height: 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  .race[data-phase='running'] .race-stripe { animation: race-pull 620ms ease-in-out calc(var(--i) * 23ms) infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { .race-stripe { transition: none; } }
+@keyframes race-pull { to { transform: scaleY(0.9); } }
+
+.race-headline { margin: 0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+.race-verdict { margin: 0.35rem 0 0; font-size: 1.25rem; font-weight: 600; }
+.race-good { color: var(--race-good); }
+.race-good::before { content: '✓ '; }
+.race-bad { color: var(--race-bad); }
+
+.race [role='status'] { min-height: 4.6rem; }   /* keeps the numbers still when the result arrives */
+.race-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 2rem; margin-block: 1.1rem 0; }
+.race-numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.race-numbers dd { margin: 0; font-size: clamp(2.6rem, min(7vw, 10vh), 4.8rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.race-numbers dt { margin-top: 0.4rem; font-size: 1.05rem; color: var(--race-quiet); }
+.race-problems { margin-top: 1.5rem; overflow-x: auto; font-size: 0.9rem; }
+@media (min-width: 60rem) {
+  .race-intro { display: grid; grid-template-columns: 1fr auto; column-gap: 3rem; align-items: end; }
+  .race-intro h1 { grid-column: 1 / -1; }
+  .race-intro p { margin-bottom: 0; }
+}
+@media (max-width: 40rem) {
+  .race-numbers { grid-template-columns: repeat(2, 1fr); }
+  .race-blanket { gap: 1px; }
+  .race-stripe { font-size: 0; }
+  .race[data-phase='done'] .race-won { font-size: 1.3rem; }
+}

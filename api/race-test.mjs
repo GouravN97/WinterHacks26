@@ -22,9 +22,10 @@ export async function raceTest() {
     volunteer: `Volunteer ${i + 1}`, phone: '0000000000' })));
 
   const won = results.filter((r) => r.status === 'fulfilled').length;
+  const winner = results.findIndex((r) => r.status === 'fulfilled') + 1;   // 0 if nobody won
   const refused = results.filter((r) => r.reason?.code === 'BUNDLE_TAKEN').length;
   const problems = check(await getDriveItems(driveId));
-  return { sent: PEOPLE, won, refused, other: PEOPLE - won - refused,
+  return { sent: PEOPLE, won, winner, refused, other: PEOPLE - won - refused,
     retries: takeRetries(), checkOk: problems.length === 0, problems };
 }
 
