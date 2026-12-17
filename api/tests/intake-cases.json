@@ -1,0 +1,22 @@
+[
+  { "text": "We need 20 blankets and 10 jackets.",
+    "needs": { "blankets": 20, "jackets": 10 } },
+  { "text": "hume 20 kambal aur 10 jacket chahiye",
+    "needs": { "blankets": 20, "jackets": 10 } },
+  { "text": "need 25 blankts and 12 jackets pls",
+    "needs": { "blankets": 25, "jackets": 15 } },
+  { "text": "No more jackets needed, still short 15 blankets",
+    "needs": { "jackets": 0, "blankets": 15 } },
+  { "text": "we have enough blankets now, need 10 sweaters",
+    "needs": { "blankets": 0, "sweaters": 10 } },
+  { "text": "we want 30 sweaters, 20 socks and 5 blankets",
+    "needs": { "sweaters": 30, "socks": 20, "blankets": 5 } },
+  { "text": "need 20 blankets and 10 water bottles",
+    "needs": { "blankets": 20 }, "unclearNotEmpty": true },
+  { "text": "bhaiya 15 razai aur 5 moze bhej do",
+    "needs": { "blankets": 15, "socks": 5 } },
+  { "text": "need warm stuff for 40 kids",
+    "needs": {}, "unclearNotEmpty": true },
+  { "text": "Hello, how are you?",
+    "needs": {}, "unclearNotEmpty": true }
+]
