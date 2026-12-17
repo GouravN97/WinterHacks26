@@ -1,9 +1,40 @@
 import React, { useState } from 'react';
 import { ROLE_OPTIONS } from '../shared/constants.js';
+import { isApiConfigured, postJson } from '../shared/api.js';
 import VolunteerBoard from './VolunteerBoard.jsx';
 
 export default function App() {
-  const [role, setRole] = useState('');
+  const initialDriveId = new URLSearchParams(window.location.search).get('drive') ?? '';
+  const [role, setRole] = useState(() => initialDriveId ? 'volunteer' : '');
+  const [driveId, setDriveId] = useState(initialDriveId);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
+
+  async function handleStartDrive() {
+    setStarting(true);
+    setStartError('');
+    try {
+      const newDriveId = isApiConfigured ? (await postJson('/api/drives', {})).driveId : 'demo';
+      const url = new URL(window.location.href);
+      url.searchParams.set('drive', newDriveId);
+      window.history.pushState({}, '', url);
+      setDriveId(newDriveId);
+      setRole('volunteer');
+    } catch (error) {
+      setStartError(error.message || 'Could not start a drive. Please try again.');
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      return 'Shared drive link copied.';
+    } catch {
+      return 'Copy the drive link from your browser address bar.';
+    }
+  }
 
   return (
     <main className="shell">
@@ -27,9 +58,14 @@ export default function App() {
               {ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </div>
+          <button className="start-drive-button" onClick={handleStartDrive} disabled={starting}>
+            {starting ? 'Starting your drive…' : 'Start a demo drive'} <span>→</span>
+          </button>
+          {!isApiConfigured && <p className="demo-caption">Uses the sample board on this device. Add the deployed API URL for a shared live drive.</p>}
+          {startError && <p className="start-feedback" role="status">{startError}</p>}
         </section>
       ) : role === 'volunteer' ? (
-        <VolunteerBoard onBack={() => setRole('')} />
+        <VolunteerBoard driveId={driveId} onBack={() => setRole('')} onCopyLink={handleCopyLink} />
       ) : (
         <section className="welcome">
           <button className="back" onClick={() => setRole('')}>← Change role</button>
