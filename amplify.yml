@@ -1,23 +1,18 @@
-# Amplify Hosting build for the React app in web/ (assumes Vite; Role 3 owns web/).
-# In the Amplify console: connect the GitHub repo, branch main, tick "monorepo" with root web,
-# set the env var VITE_API_URL to the stack's ApiUrl output, and add a rewrite
-# </^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>  ->  /index.html  (200)
-# so deep links like /volunteer load the app.
+# Amplify Hosting build for the React (Vite) app at the repo root.
+# Amplify console setup: see "Website" in README.md.
 version: 1
-applications:
-  - appRoot: web
-    frontend:
-      phases:
-        preBuild:
-          commands:
-            - npm ci
-        build:
-          commands:
-            - npm run build
-      artifacts:
-        baseDirectory: dist
-        files:
-          - '**/*'
-      cache:
-        paths:
-          - node_modules/**/*
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
