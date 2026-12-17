@@ -4,19 +4,13 @@ import { ApiError, claimBundle, getJson, isApiConfigured, postJson } from '../sh
 import { ITEM_TYPES, RUN_STATUS } from '../shared/constants.js';
 import { nearestBundles } from '../shared/geo.js';
 import RouteMap from './RouteMap.jsx';
+import { getOrCreateDrive } from '../shared/drive.js';
 
 const freshSample = () => JSON.parse(JSON.stringify(sampleBoard));
 const claimId = () => `run-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
 const titleCase = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 const oneDecimal = (value) => `${value.toFixed(1)} km`;
-let driveCreationPromise;
-
-function startDemoDrive() {
-  if (!driveCreationPromise) {
-    driveCreationPromise = postJson('/api/drives', {}).finally(() => { driveCreationPromise = null; });
-  }
-  return driveCreationPromise;
-}
+const startDemoDrive = getOrCreateDrive;
 
 export default function VolunteerBoard({ onBack }) {
   const [board, setBoard] = useState(null);

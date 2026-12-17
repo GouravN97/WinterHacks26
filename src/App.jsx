@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ROLE_OPTIONS } from '../shared/constants.js';
 import VolunteerBoard from './VolunteerBoard.jsx';
+import ShelterWorkspace from './shelter/ShelterWorkspace.jsx';
 
 export default function App() {
   const [role, setRole] = useState('');
@@ -30,6 +31,8 @@ export default function App() {
         </section>
       ) : role === 'volunteer' ? (
         <VolunteerBoard onBack={() => setRole('')} />
+      ) : role === 'shelter' ? (
+        <ShelterWorkspace onBack={() => setRole('')} />
       ) : (
         <section className="welcome">
           <button className="back" onClick={() => setRole('')}>← Change role</button>
