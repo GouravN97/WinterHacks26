@@ -7,6 +7,7 @@ blankets it doesn't need.
 Built on AWS Amplify Hosting, Amazon API Gateway, AWS Lambda, Amazon DynamoDB (transactions), Amazon Bedrock,
 Amazon CloudWatch and AWS X-Ray, all deployed from one [`template.yaml`](template.yaml) with AWS SAM.
 
+- [Architecture](docs/ARCHITECTURE.md)
 - [API contract](docs/API.md)
 
 ## Deploy it yourself
@@ -18,8 +19,9 @@ and Node.js 22.
 1. **Backend.** From the repo root: `sam build && sam deploy`. It creates the stack `blanket-dev` in `ap-south-1`
    and prints `ApiUrl`, `TableName` and `DashboardUrl`.
 2. **Sample data.** `curl -X POST <ApiUrl>/api/drives/demo/reset` fills the `demo` drive.
-3. **Website.** In the Amplify console, connect this repo's `main` branch (monorepo root `web`), set
-   `VITE_API_URL` to `ApiUrl`, and deploy. [`amplify.yml`](amplify.yml) has the build steps and the rewrite rule.
+3. **Website.** In the Amplify console, connect this repo's `main` branch, set the environment variable
+   `VITE_API_URL` to `ApiUrl`, and deploy. [`amplify.yml`](amplify.yml) has the build steps. To run it on
+   your laptop instead: `npm ci`, put `VITE_API_URL=<ApiUrl>` in `.env.local`, then `npm run dev`.
 
 The live stack is `sam deploy --config-env live`. Add `--parameter-overrides AlertEmail=you@example.com` for
 alarm and budget emails.
