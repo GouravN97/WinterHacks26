@@ -24,7 +24,8 @@ async function alreadyAt(driveId, runId, predicate) {
   return predicate(run) ? run : null;
 }
 
-export async function pickup({ driveId, runId, now = Date.now() }) {
+export async function pickup({ driveId, runId }) {
+  const now = Date.now();
   const run = await readRun(driveId, runId);
   if (run.status === 'picked_up') return run;
   if (run.status !== 'claimed') throw new StockError('WRONG_STATUS');
@@ -64,20 +65,26 @@ export async function pickup({ driveId, runId, now = Date.now() }) {
   }
 }
 
-export async function release({ driveId, runId, expiredOnly = false, surplusOnly = false, now = Date.now() }) {
+// People can only cancel. The other reasons are for settle(), so a request body can't choose them.
+export async function release({ driveId, runId }) {
+  return releaseRun(driveId, runId, 'cancelled');
+}
+
+// reason: 'cancelled' (a person), 'expired' (the hold ran out) or 'surplus' (the shelter needs fewer)
+async function releaseRun(driveId, runId, reason) {
   const run = await readRun(driveId, runId);
   if (run.status === 'released') return run;
   if (run.status !== 'claimed') throw new StockError('WRONG_STATUS');
 
   const runCondition = ['#s = :claimed'];
   const runValues = { ':claimed': 'claimed', ':released': 'released' };
-  if (expiredOnly) {
+  if (reason === 'expired') {
     runCondition.push('expiresAt <= :now');
-    runValues[':now'] = now;
+    runValues[':now'] = Date.now();
   }
-  const needCondition = surplusOnly ? 'remaining < :zero' : undefined;
+  const needCondition = reason === 'surplus' ? 'remaining < :zero' : undefined;
   const needValues = { ':qty': run.qty };
-  if (surplusOnly) needValues[':zero'] = 0;
+  if (needCondition) needValues[':zero'] = 0;
 
   try {
     await transact([
@@ -113,7 +120,7 @@ export async function release({ driveId, runId, expiredOnly = false, surplusOnly
           ExpressionAttributeValues: needValues,
         },
       },
-      eventStep(driveId, 'released', `${run.volunteer}'s ${run.itemType} run was released`, run.ttl),
+      eventStep(driveId, 'released', `${run.volunteer}'s ${run.itemType} run was released: ${reason}`, run.ttl),
     ]);
     return { ...run, status: 'released', expiresAt: undefined };
   } catch (err) {
@@ -127,7 +134,7 @@ export async function release({ driveId, runId, expiredOnly = false, surplusOnly
 
 export async function deliver({ driveId, runId, shelterId, received }) {
   const run = await readRun(driveId, runId);
-  if (!Number.isInteger(received) || received < 0 || received > run.qty) throw new StockError('BAD_REQUEST');
+  if (!Number.isInteger(received) || received < 0 || received > run.qty) throw new StockError('BAD_INPUT');
   if (run.status === 'delivered' && run.shelterId === shelterId && run.received === received) return run;
   if (run.status !== 'picked_up' || run.shelterId !== shelterId) throw new StockError('WRONG_STATUS');
 
@@ -183,7 +190,7 @@ export async function deliver({ driveId, runId, shelterId, received }) {
 }
 
 export async function reroute({ driveId, runId, fromShelterId, toShelterId }) {
-  if (fromShelterId === toShelterId) throw new StockError('BAD_REQUEST');
+  if (!toShelterId || fromShelterId === toShelterId) throw new StockError('BAD_INPUT');
   const run = await readRun(driveId, runId);
   if (run.status === 'picked_up' && run.shelterId === toShelterId) return run;
   if (run.status !== 'picked_up' || run.shelterId !== fromShelterId) throw new StockError('WRONG_STATUS');
@@ -234,8 +241,9 @@ export async function reroute({ driveId, runId, fromShelterId, toShelterId }) {
 }
 
 export async function changeNeed({ driveId, shelterId, itemType, oldRequested, requested }) {
-  if (!Number.isInteger(oldRequested) || !Number.isInteger(requested) || requested < 0) {
-    throw new StockError('BAD_REQUEST');
+  if (!Number.isInteger(oldRequested) || !Number.isInteger(requested)
+    || requested < 0 || requested % 5 !== 0) {
+    throw new StockError('BAD_INPUT');
   }
   const need = await getItem(driveId, `NEED#${shelterId}#${itemType}`);
   if (!need) throw new StockError('NOT_FOUND');
@@ -272,70 +280,84 @@ export async function changeNeed({ driveId, shelterId, itemType, oldRequested, r
   return getItem(driveId, `NEED#${shelterId}#${itemType}`);
 }
 
-export async function settle(driveId, now = Date.now()) {
-  const items = await getDriveItems(driveId);
-  const runs = items.filter((item) => item.SK?.startsWith('RUN#'));
-  for (const run of runs) {
-    if (run.status === 'claimed' && run.expiresAt <= now) {
-      try { await release({ driveId, runId: run.id, expiredOnly: true, now }); }
-      catch (err) { if (!['WRONG_STATUS', 'BUSY'].includes(err.code)) throw err; }
+// Tidies up, then returns every item in the drive. The board calls this on each refresh,
+// so it only reads the drive again when something changed.
+export async function settle(driveId) {
+  let items = await getDriveItems(driveId);
+  let changed = false;
+
+  async function tryRelease(run, reason) {
+    try {
+      await releaseRun(driveId, run.id, reason);
+      changed = true;
+      return true;
+    } catch (err) {
+      if (!['WRONG_STATUS', 'BUSY'].includes(err.code)) throw err; // another screen got there first
+      return false;
     }
   }
 
-  const freshItems = await getDriveItems(driveId);
-  const needs = freshItems.filter((item) => item.SK?.startsWith('NEED#') && item.remaining < 0);
+  const now = Date.now();
+  for (const run of items) {
+    if (run.SK.startsWith('RUN#') && run.status === 'claimed' && run.expiresAt <= now) {
+      await tryRelease(run, 'expired');
+    }
+  }
+  if (changed) items = await getDriveItems(driveId);
+  changed = false;
+
+  const needs = items.filter((item) => item.SK.startsWith('NEED#') && item.remaining < 0);
   for (const need of needs) {
     const [, shelterId, itemType] = need.SK.split('#');
-    const candidates = freshItems
-      .filter((run) => run.SK?.startsWith('RUN#') && run.status === 'claimed'
+    const candidates = items
+      .filter((run) => run.SK.startsWith('RUN#') && run.status === 'claimed'
         && run.shelterId === shelterId && run.itemType === itemType)
       .sort((a, b) => b.claimedAt - a.claimedAt);
-    let remaining = need.remaining;
+    let { remaining } = need;
     for (const run of candidates) {
       if (remaining >= 0) break;
-      try {
-        await release({ driveId, runId: run.id, surplusOnly: true, now });
-        remaining += run.qty;
-      } catch (err) {
-        if (!['WRONG_STATUS', 'BUSY'].includes(err.code)) throw err;
-      }
+      if (await tryRelease(run, 'surplus')) remaining += run.qty;
     }
   }
-  return getDriveItems(driveId);
+  return changed ? getDriveItems(driveId) : items;
 }
 
+// Returns a list of problems. It should always be empty.
 export function check(items) {
   const problems = [];
   const needs = items.filter((item) => item.SK?.startsWith('NEED#'));
   const bundles = items.filter((item) => item.SK?.startsWith('BUNDLE#'));
   const runs = items.filter((item) => item.SK?.startsWith('RUN#'));
+  const held = ['claimed', 'picked_up'];
+  const total = (list, field) => list.reduce((sum, run) => sum + (run[field] ?? 0), 0);
 
   for (const need of needs) {
     const [, shelterId, itemType] = need.SK.split('#');
-    const held = runs.filter((run) => run.shelterId === shelterId && run.itemType === itemType
-      && ['claimed', 'picked_up'].includes(run.status)).reduce((sum, run) => sum + run.qty, 0);
-    const delivered = runs.filter((run) => run.shelterId === shelterId && run.itemType === itemType
-      && run.status === 'delivered').reduce((sum, run) => sum + (run.received ?? 0), 0);
-    const expected = need.requested - held - delivered;
+    const mine = runs.filter((run) => run.shelterId === shelterId && run.itemType === itemType);
+    const expected = need.requested - total(mine.filter((run) => held.includes(run.status)), 'qty')
+      - need.delivered;
     if (need.remaining !== expected) {
       problems.push({ code: 'NEED_BALANCE', key: need.SK, expected, actual: need.remaining });
+    }
+    const arrived = total(mine.filter((run) => run.status === 'delivered'), 'received');
+    if (need.delivered !== arrived) {
+      problems.push({ code: 'DELIVERED_MISMATCH', key: need.SK, expected: arrived, actual: need.delivered });
     }
   }
 
   for (const bundle of bundles) {
-    const active = runs.filter((run) => run.bundleId === bundle.id
-      && ['claimed', 'picked_up'].includes(run.status));
+    const active = runs.filter((run) => run.bundleId === bundle.id && held.includes(run.status));
     if (active.length > 1) {
       problems.push({ code: 'MULTIPLE_ACTIVE_RUNS', key: bundle.SK, runIds: active.map((run) => run.id) });
-    }
-    if (active.length === 1 && (bundle.runId !== active[0].id || bundle.status !== active[0].status)) {
-      problems.push({ code: 'BUNDLE_RUN_MISMATCH', key: bundle.SK, runId: active[0].id, status: active[0].status });
-    }
-    if (active.length === 0 && bundle.runId) {
-      const linked = runs.find((run) => run.id === bundle.runId);
-      if (linked && bundle.status !== linked.status) {
-        problems.push({ code: 'BUNDLE_RUN_MISMATCH', key: bundle.SK, runId: linked.id, status: linked.status });
+    } else if (active.length === 1) {
+      if (bundle.runId !== active[0].id || bundle.status !== active[0].status) {
+        problems.push({ code: 'BUNDLE_RUN_MISMATCH', key: bundle.SK, runId: active[0].id, status: active[0].status });
       }
+    } else if (held.includes(bundle.status)) {
+      problems.push({ code: 'HELD_WITHOUT_RUN', key: bundle.SK, status: bundle.status });
+    } else if (bundle.status === 'delivered'
+      && runs.find((run) => run.id === bundle.runId)?.status !== 'delivered') {
+      problems.push({ code: 'DELIVERED_WITHOUT_RUN', key: bundle.SK });
     }
   }
   return problems;

@@ -6,7 +6,7 @@ export const HOLD_MS = Number(process.env.HOLD_SECONDS ?? 1800) * 1000;
 export async function claim({ driveId, runId, bundleId, shelterId, volunteer, phone }) {
   const bundle = await getItem(driveId, `BUNDLE#${bundleId}`);
   if (!bundle) throw new StockError('NOT_FOUND');
-  if (!runId || !shelterId || !volunteer || !phone) throw new StockError('BAD_REQUEST');
+  if (!runId || !shelterId || !volunteer || !phone) throw new StockError('BAD_INPUT');
 
   const { itemType, qty, ttl } = bundle;
   const PK = pk(driveId);
