@@ -1,6 +1,7 @@
 import { API_ERROR_MESSAGES } from './constants.js';
 
 const API_BASE_URL = (import.meta.env?.VITE_API_URL ?? '').replace(/\/$/, '');
+export const isApiConfigured = Boolean(API_BASE_URL);
 
 function pause(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -64,3 +65,25 @@ export const postJson = (path, body, options) => apiRequest(path, {
   method: 'POST',
   body: JSON.stringify(body),
 });
+
+/** A claim is safe to retry with the same runId: the API returns the original run. */
+export async function claimBundle({ driveId, bundleId, shelterId, volunteer, phone }, {
+  runId = `run-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+  signal,
+  maxAttempts = 3,
+} = {}) {
+  let lastError;
+  const path = `/api/drives/${encodeURIComponent(driveId)}/claims`;
+  const body = { runId, bundleId, shelterId, volunteer, phone };
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      return await postJson(path, body, { signal });
+    } catch (error) {
+      lastError = error;
+      const retryable = error.code === 'BUSY' || error.code === 'NETWORK_ERROR';
+      if (!retryable || attempt === maxAttempts - 1) throw error;
+      await pause(300 * (2 ** attempt), signal);
+    }
+  }
+  throw lastError;
+}
