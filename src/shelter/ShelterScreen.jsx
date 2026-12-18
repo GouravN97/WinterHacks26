@@ -16,45 +16,14 @@
 //
 // Use it like:  <ShelterScreen driveId={driveId} shelterId="shelter-1" />
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { apiRequest, getJson, postJson, isApiConfigured } from '../../shared/api.js';
+import React, { useState } from 'react';
+import { apiRequest, postJson, isApiConfigured } from '../../shared/api.js';
+import ActivityFeed from './ActivityFeed.jsx';
+import { useBoard } from './useBoard.js';
 
 const STEP = 5;
 const FALLBACK_ITEMS = ['blankets', 'jackets', 'sweaters', 'socks'];
 const enc = encodeURIComponent;
-
-// ---- board polling ------------------------------------------------------
-
-function useBoard(driveId) {
-  const [board, setBoard] = useState(null);
-  const [error, setError] = useState(null);
-
-  const refresh = useCallback(
-    async (signal) => {
-      try {
-        setBoard(await getJson(`/api/drives/${enc(driveId)}/board`, { signal }));
-        setError(null);
-      } catch (e) {
-        if (e.name !== 'AbortError') setError(e.message);
-      }
-    },
-    [driveId],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    refresh(controller.signal);
-    const timer = setInterval(() => {
-      if (!document.hidden) refresh(controller.signal); // pause while the tab is hidden
-    }, 2000);
-    return () => {
-      controller.abort();
-      clearInterval(timer);
-    };
-  }, [refresh]);
-
-  return { board, error, refresh: () => refresh() };
-}
 
 // ---- the screen ---------------------------------------------------------
 
@@ -217,7 +186,14 @@ export default function ShelterScreen({ driveId, shelterId }) {
               <span style={{ flex: 1 }}>
                 <span style={{ textTransform: 'capitalize' }}>{itemType}</span>
                 {fromAi.includes(itemType) && <small> (from your message)</small>}
-                {n && <small style={{ display: 'block', color: '#555' }}>not yet covered: {n.remaining} · delivered: {n.delivered}</small>}
+                {n && (
+                  <small style={{ display: 'block', color: n.remaining < 0 ? 'crimson' : '#555' }}>
+                    {n.remaining < 0
+                      ? `${-n.remaining} more on the way than you need`
+                      : `not yet covered: ${n.remaining}`}
+                    {` · delivered: ${n.delivered}`}
+                  </small>
+                )}
               </span>
               <button onClick={() => change(itemType, -STEP)} aria-label={`fewer ${itemType}`} style={{ width: 44, height: 44, fontSize: 20 }}>−</button>
               <strong style={{ minWidth: 32, textAlign: 'center' }}>{shownValue(itemType)}</strong>
@@ -259,6 +235,9 @@ export default function ShelterScreen({ driveId, shelterId }) {
           </div>
         ))}
       </section>
+
+      {/* 4. What just happened on the drive */}
+      <ActivityFeed events={board.events} serverTime={board.serverTime} />
     </div>
   );
 }

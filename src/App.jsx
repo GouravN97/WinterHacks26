@@ -3,6 +3,7 @@ import { ROLE_OPTIONS } from '../shared/constants.js';
 import { isApiConfigured, postJson } from '../shared/api.js';
 import VolunteerBoard from './VolunteerBoard.jsx';
 import ShelterWorkspace from './shelter/ShelterWorkspace.jsx';
+import OrganizerWorkspace from './organizer/OrganizerWorkspace.jsx';
 
 export default function App() {
   const initialDriveId = new URLSearchParams(window.location.search).get('drive') ?? '';
@@ -69,6 +70,8 @@ export default function App() {
         <VolunteerBoard driveId={driveId} onBack={() => setRole('')} onCopyLink={handleCopyLink} />
       ) : role === 'shelter' ? (
         <ShelterWorkspace driveId={driveId} onBack={() => setRole('')} />
+      ) : role === 'organizer' ? (
+        <OrganizerWorkspace driveId={driveId} onBack={() => setRole('')} />
       ) : (
         <section className="welcome">
           <button className="back" onClick={() => setRole('')}>← Change role</button>

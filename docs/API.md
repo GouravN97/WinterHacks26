@@ -65,5 +65,5 @@ Until the API is live, build screens against [`api/sample/board.json`](../api/sa
 
 **Offers.** When a shelter cuts a need below what drivers already on the road are carrying, the board offers the
 newest of those drivers the nearest shelter that still has room (`toShelterId`, `km`). Accepting is a normal reroute
-call. If no shelter has room, `surplus` is true and `toShelterId` is null: deliver as planned. The coordinator shows
+call. If no shelter has room, `surplus` is true and `toShelterId` is null: deliver as planned. The organizer shows
 "Call driver" once `serverTime - since` passes 60 seconds.

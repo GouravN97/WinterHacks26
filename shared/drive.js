@@ -1,5 +1,5 @@
 // shared/drive.js
-// One demo drive per visitor, shared by every role screen (volunteer, shelter, coordinator).
+// One demo drive per visitor, shared by every role screen (volunteer, shelter, organizer).
 // Order: the ?drive= part of the address, then this browser tab's saved drive, then create a new one.
 // The drive is written into the address, so copying the link to a second phone opens the SAME drive.
 
