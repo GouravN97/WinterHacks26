@@ -5,7 +5,10 @@ Description: Blanket Run - stock ledger, API, race test, AI intake, dashboard an
 Parameters:
   ModelId:
     Type: String
-    Default: apac.amazon.nova-lite-v1:0   # Role 4 confirms the exact inference profile ID in the Bedrock console
+    Default: us.amazon.nova-lite-v1:0     # Nova Lite inference profile; must match BedrockRegion
+  BedrockRegion:
+    Type: String
+    Default: us-east-1                    # Bedrock isn't enabled for us in ap-south-1, so only the AI call goes here
   HoldSeconds:
     Type: Number
     Default: 1800                         # how long a claim is held before it goes back on the shelf
@@ -94,7 +97,7 @@ Resources:
       CodeUri: api/
       Handler: intake.handler             # Role 4 writes api/intake.mjs
       Timeout: 15
-      Environment: { Variables: { MODEL_ID: !Ref ModelId } }
+      Environment: { Variables: { BEDROCK_MODEL_ID: !Ref ModelId, BEDROCK_REGION: !Ref BedrockRegion } }
       Policies:
         - Statement:
             - Effect: Allow
@@ -215,6 +218,14 @@ Resources:
                   [ "AWS/Lambda", "Errors", "FunctionName", "${IntakeFunction}", { "label": "IntakeFunction crashes" } ],
                   [ "BlanketRun", "ServerErrors", { "label": "500 replies" } ],
                   [ "BlanketRun", "RaceTestFailures", { "label": "Race tests that failed", "color": "#d62728" } ]
+                ] } },
+
+            { "type": "metric", "x": 0, "y": 19, "width": 24, "height": 6,
+              "properties": { "title": "AI intake: messages read by Amazon Bedrock", "view": "timeSeries",
+                "region": "${AWS::Region}", "period": 60,
+                "metrics": [
+                  [ "AWS/Lambda", "Invocations", "FunctionName", "${IntakeFunction}", { "stat": "Sum", "label": "Messages" } ],
+                  [ "AWS/Lambda", "Duration", "FunctionName", "${IntakeFunction}", { "stat": "p95", "label": "p95 time (ms)", "yAxis": "right" } ]
                 ] } }
           ]
         }

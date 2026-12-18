@@ -7,7 +7,7 @@ The hard part is keeping stock right when two volunteers claim the same bundle a
 cuts its need while a driver is already on the road. Every change to stock is one DynamoDB transaction: it checks
 the ledger and writes everything at once, or writes nothing.
 
-Everything here is deployed from one [`template.yaml`](../template.yaml) with AWS SAM, in `ap-south-1` (Mumbai).
+Everything here except the Bedrock call is deployed from one [`template.yaml`](../template.yaml) with AWS SAM, in `ap-south-1` (Mumbai).
 
 ## The AWS path
 
@@ -25,7 +25,7 @@ flowchart TB
       INTAKE["IntakeFunction<br/>AI reader"]
     end
     DDB[("Amazon DynamoDB<br/>one table, transactions")]
-    BED["Amazon Bedrock<br/>Amazon Nova Lite"]
+    BED["Amazon Bedrock, us-east-1<br/>Amazon Nova Lite"]
     CW["Amazon CloudWatch<br/>metrics, dashboard, alarms"]
     XR["AWS X-Ray<br/>traces"]
   end
@@ -52,9 +52,9 @@ Solid lines do the work; dotted lines report on it.
 | Amazon API Gateway (HTTP API) | The single front door: every route, CORS, and throttling (50 requests a second, bursts of 100) |
 | AWS Lambda | Three functions: the API, the race test, and the AI intake. Each has its own memory, timeout and permissions |
 | Amazon DynamoDB | The ledger: every bundle, need, run and event, changed only by transactions |
-| Amazon Bedrock (Nova Lite) | Turns a shelter's typed message into *proposed* needs. A person confirms them; the AI never writes stock |
+| Amazon Bedrock (Nova Lite) | Turns a shelter's typed message into *proposed* needs. A person confirms them; the AI never writes stock. Called in `us-east-1`, the only part outside Mumbai, because Bedrock isn't enabled for our account in `ap-south-1` |
 | Amazon CloudWatch | Claim metrics from log lines, a dashboard, and two alarms |
-| AWS X-Ray | A trace of every request from Lambda into DynamoDB and Bedrock |
+| AWS X-Ray | A trace of every request through each Lambda and its DynamoDB calls |
 | AWS SAM / CloudFormation | All of the above as code, created with `sam deploy` |
 | AWS Budgets | Emails us if spend passes half the monthly budget |
 
@@ -131,8 +131,8 @@ flowchart LR
   p50 and p95 latency, and errors.
 - **Two alarms.** One fires when a function crashes. The API replies to its own errors with a 500 instead of
   crashing, and Lambda doesn't count that as an error, so a second alarm watches the `ServerErrors` metric.
-- **X-Ray.** Every function has tracing on, and the DynamoDB and Bedrock clients are wrapped, so each trace shows
-  the Lambda and every database or model call inside it, with timings.
+- **X-Ray.** Every function has tracing on, and the DynamoDB client is wrapped, so each trace shows the Lambda
+  and every database call inside it, with timings. The AI call shows inside the IntakeFunction's own time.
 
 ## Deployment
 
