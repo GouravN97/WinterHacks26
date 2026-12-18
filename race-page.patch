@@ -1,0 +1,193 @@
+diff --git a/api/race-test.mjs b/api/race-test.mjs
+index d6cc7fd..7a61761 100644
+--- a/api/race-test.mjs
++++ b/api/race-test.mjs
+@@ -22,9 +22,10 @@ export async function raceTest() {
+     volunteer: `Volunteer ${i + 1}`, phone: '0000000000' })));
+ 
+   const won = results.filter((r) => r.status === 'fulfilled').length;
++  const winner = results.findIndex((r) => r.status === 'fulfilled') + 1;   // 0 if nobody won
+   const refused = results.filter((r) => r.reason?.code === 'BUNDLE_TAKEN').length;
+   const problems = check(await getDriveItems(driveId));
+-  return { sent: PEOPLE, won, refused, other: PEOPLE - won - refused,
++  return { sent: PEOPLE, won, winner, refused, other: PEOPLE - won - refused,
+     retries: takeRetries(), checkOk: problems.length === 0, problems };
+ }
+ 
+diff --git a/web/src/race/RacePage.jsx b/web/src/race/RacePage.jsx
+new file mode 100644
+index 0000000..4f4f215
+--- /dev/null
++++ b/web/src/race/RacePage.jsx
+@@ -0,0 +1,92 @@
++// The race test page: 20 people claim one bundle at the same moment.
++// Each stripe of the blanket is one claim.
++import { useState } from 'react';
++import './race.css';
++
++const CLAIMS = 20;
++
++async function runRaceTest(driveId) {
++  const base = import.meta.env.VITE_API_BASE;
++  if (!base) throw new Error('The API address is missing. Add VITE_API_BASE to web/.env, then restart.');
++  let res;
++  try {
++    res = await fetch(`${base}/api/drives/${driveId}/race-test`, { method: 'POST' });
++  } catch {
++    throw new Error("Couldn't reach the API. Check your connection, then run it again.");
++  }
++  if (!res.ok) throw new Error(`The test didn't finish (error ${res.status}). Run it again.`);
++  return res.json();
++}
++
++function headline(phase, result) {
++  if (phase === 'running') return 'Sending 20 claims…';
++  if (phase !== 'done') return 'Who gets the bundle?';
++  if (result.won !== 1) return `${result.won} people got the same bundle. That should never happen.`;
++  return result.winner ? `Volunteer ${result.winner} got the bundle.` : 'One volunteer got the bundle.';
++}
++
++export default function RacePage({ driveId = 'demo' }) {
++  const [phase, setPhase] = useState('idle');       // idle, running, done or failed
++  const [result, setResult] = useState(null);
++  const [error, setError] = useState('');
++
++  async function run() {
++    setPhase('running');
++    setResult(null);
++    try {
++      setResult(await runRaceTest(driveId));
++      setPhase('done');
++    } catch (err) {
++      setError(err.message);
++      setPhase('failed');
++    }
++  }
++
++  const passed = phase === 'done' && result.won === 1 && result.refused === result.sent - 1 && result.checkOk;
++  const numbers = [
++    ['Claims sent', result?.sent],
++    ['Got the bundle', result?.won],
++    ['Refused', result?.refused],
++    ['Collisions retried', result?.retries],
++  ];
++
++  return (
++    <main className="race" data-phase={phase}>
++      <header className="race-intro">
++        <h1>20 people want the same blankets</h1>
++        <p>This sends 20 claims for one bundle at the same moment, using the same code and database as the app.</p>
++        <button type="button" onClick={run} disabled={phase === 'running'}>
++          {phase === 'running' ? 'Running the race test' : 'Run the race test'}
++        </button>
++      </header>
++
++      <div className="race-blanket" aria-hidden="true">
++        {Array.from({ length: CLAIMS }, (_, i) => {
++          const won = phase === 'done' && (result.winner ? result.winner === i + 1 : i < result.won);
++          return <span key={i} className={won ? 'race-stripe race-won' : 'race-stripe'} style={{ '--i': i }}>{i + 1}</span>;
++        })}
++      </div>
++
++      <div role="status">
++        {phase === 'failed'
++          ? <p className="race-headline race-bad">{error}</p>
++          : <p className="race-headline">{headline(phase, result)}</p>}
++        {phase === 'done' && (
++          <p className={passed ? 'race-verdict race-good' : 'race-verdict race-bad'}>
++            {passed ? 'Stock adds up' : 'Something is wrong with the stock'}
++          </p>
++        )}
++      </div>
++
++      <dl className="race-numbers">
++        {numbers.map(([label, value]) => (
++          <div key={label}><dt>{label}</dt><dd>{value ?? '–'}</dd></div>
++        ))}
++      </dl>
++
++      {phase === 'done' && !passed && result.problems?.length > 0 && (
++        <pre className="race-problems">{JSON.stringify(result.problems, null, 2)}</pre>
++      )}
++    </main>
++  );
++}
+diff --git a/web/src/race/race.css b/web/src/race/race.css
+new file mode 100644
+index 0000000..1f1aca6
+--- /dev/null
++++ b/web/src/race/race.css
+@@ -0,0 +1,73 @@
++/* Colours from wool kambals: maroon, navy and mustard on a cold grey morning.
++   Fonts come from the shared styles. */
++.race {
++  --race-ink: #14233b;
++  --race-quiet: #4a5a70;
++  --race-page: #e7edf2;
++  --race-wool: #8a2b3a;
++  --race-undyed: #bcc7d2;
++  --race-gold: #eaa91f;
++  --race-good: #17603f;
++  --race-bad: #a1231f;
++  box-sizing: border-box;
++  min-height: 100vh;
++  padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1.25rem, 4vw, 3.5rem);
++  background: var(--race-page);
++  color: var(--race-ink);
++  text-align: left;
++}
++.race > * { max-width: 68rem; margin-inline: auto; }
++.race h1 { margin: 0; font-size: clamp(1.9rem, min(4.6vw, 8vh), 3.4rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; color: inherit; }
++.race-intro p { max-width: 38rem; margin: 0.9rem 0 1.4rem; font-size: 1.15rem; line-height: 1.5; color: var(--race-quiet); }
++.race button {
++  min-height: 3.25rem; padding: 0 1.6rem; border: 0; border-radius: 0.4rem;
++  background: var(--race-ink); color: #fff; font: inherit; font-size: 1.1rem; font-weight: 600; cursor: pointer;
++}
++.race button:hover { background: #23395c; }
++.race button:focus-visible { outline: 3px solid var(--race-gold); outline-offset: 3px; }
++.race button:disabled { background: var(--race-quiet); cursor: progress; }
++
++/* The blanket: one stripe per claim, with a fringe at both ends. */
++.race-blanket { position: relative; display: flex; gap: 2px; margin-block: 2.2rem 1.9rem; height: clamp(7rem, min(15vw, 21vh), 10.5rem); }
++.race-blanket::before, .race-blanket::after {
++  content: ''; position: absolute; inset-inline: 0; height: 12px;
++  background: repeating-linear-gradient(90deg, var(--race-quiet) 0 2px, transparent 2px 8px); opacity: 0.55;
++}
++.race-blanket::before { top: -14px; }
++.race-blanket::after { bottom: -14px; }
++.race-stripe {
++  flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.5rem;
++  background: var(--race-wool); color: #fff; font-size: clamp(0.65rem, 1.3vw, 0.95rem); font-weight: 600;
++  font-variant-numeric: tabular-nums; transition: flex-grow 420ms ease-out, background-color 260ms ease-out;
++}
++.race[data-phase='done'] .race-stripe { background: var(--race-undyed); color: var(--race-ink); }
++.race[data-phase='done'] .race-won { flex-grow: 4; background: var(--race-gold); font-size: clamp(1.1rem, 3vw, 2rem); line-height: 1.1; }
++@media (prefers-reduced-motion: no-preference) {
++  .race[data-phase='running'] .race-stripe { animation: race-pull 620ms ease-in-out calc(var(--i) * 23ms) infinite alternate; }
++}
++@media (prefers-reduced-motion: reduce) { .race-stripe { transition: none; } }
++@keyframes race-pull { to { transform: scaleY(0.9); } }
++
++.race-headline { margin: 0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.2; }
++.race-verdict { margin: 0.35rem 0 0; font-size: 1.25rem; font-weight: 600; }
++.race-good { color: var(--race-good); }
++.race-good::before { content: '✓ '; }
++.race-bad { color: var(--race-bad); }
++
++.race [role='status'] { min-height: 4.6rem; }   /* keeps the numbers still when the result arrives */
++.race-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 2rem; margin-block: 1.1rem 0; }
++.race-numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
++.race-numbers dd { margin: 0; font-size: clamp(2.6rem, min(7vw, 10vh), 4.8rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
++.race-numbers dt { margin-top: 0.4rem; font-size: 1.05rem; color: var(--race-quiet); }
++.race-problems { margin-top: 1.5rem; overflow-x: auto; font-size: 0.9rem; }
++@media (min-width: 60rem) {
++  .race-intro { display: grid; grid-template-columns: 1fr auto; column-gap: 3rem; align-items: end; }
++  .race-intro h1 { grid-column: 1 / -1; }
++  .race-intro p { margin-bottom: 0; }
++}
++@media (max-width: 40rem) {
++  .race-numbers { grid-template-columns: repeat(2, 1fr); }
++  .race-blanket { gap: 1px; }
++  .race-stripe { font-size: 0; }
++  .race[data-phase='done'] .race-won { font-size: 1.3rem; }
++}
