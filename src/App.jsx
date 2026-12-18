@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ROLE_OPTIONS } from '../shared/constants.js';
 import { isApiConfigured, postJson } from '../shared/api.js';
-import VolunteerBoard from './VolunteerBoard.jsx';
+import VolunteerBoard from './volunteer/VolunteerBoard.jsx';
 import ShelterWorkspace from './shelter/ShelterWorkspace.jsx';
 import OrganizerWorkspace from './organizer/OrganizerWorkspace.jsx';
 

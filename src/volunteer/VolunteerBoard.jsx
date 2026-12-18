@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import sampleBoard from '../api/sample/board.json';
-import { ApiError, claimBundle, getJson, isApiConfigured, runAction } from '../shared/api.js';
-import { ITEM_TYPES, RUN_STATUS } from '../shared/constants.js';
-import { nearestBundles } from '../shared/geo.js';
-import RouteMap from './RouteMap.jsx';
+import sampleBoard from '../../api/sample/board.json';
+import { ApiError, claimBundle, getJson, isApiConfigured, runAction } from '../../shared/api.js';
+import { ITEM_TYPES, RUN_STATUS } from '../../shared/constants.js';
+import { nearestBundles } from '../../shared/geo.js';
+import RouteMap from '../RouteMap.jsx';
 
 const freshSample = () => JSON.parse(JSON.stringify(sampleBoard));
 const claimId = () => `run-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
 const titleCase = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 const oneDecimal = (value) => `${value.toFixed(1)} km`;
+const isValidPhone = (value) => /^[0-9]{10}$/.test(value.trim());
 const RUN_KEY = 'blanket-run.active-run';
 
 function readRunBookmark() {
@@ -39,6 +40,7 @@ export default function VolunteerBoard({ driveId, onBack, onCopyLink }) {
   const [locationMessage, setLocationMessage] = useState('');
   const [volunteer, setVolunteer] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [shelterId, setShelterId] = useState('');
   const [busyBundleId, setBusyBundleId] = useState('');
   const [busyAction, setBusyAction] = useState('');
@@ -214,8 +216,13 @@ export default function VolunteerBoard({ driveId, onBack, onCopyLink }) {
 
   async function handleClaim() {
     if (!selectedBundle || !selectedShelter || busyBundleId) return;
-    if (!volunteer.trim() || !phone.trim()) {
-      setNotice({ kind: 'error', text: 'Add your name and phone number before claiming a bundle.' });
+    if (!volunteer.trim()) {
+      setNotice({ kind: 'error', text: 'Add your name before claiming a bundle.' });
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setPhoneTouched(true);
+      setNotice({ kind: 'error', text: 'Enter a 10-digit phone number before claiming a bundle.' });
       return;
     }
     const savedAttempt = pendingClaims.current.get(selectedBundle.id);
@@ -419,7 +426,8 @@ export default function VolunteerBoard({ driveId, onBack, onCopyLink }) {
                 }) : <option value="">No shelter currently needs this item</option>}
               </select>
               <label className="field-label" htmlFor="volunteer-name">Your name</label><input id="volunteer-name" value={volunteer} onChange={(event) => setVolunteer(event.target.value)} maxLength={60} placeholder="e.g. Asha" autoComplete="name" />
-              <label className="field-label" htmlFor="volunteer-phone">Phone number</label><input id="volunteer-phone" value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={20} placeholder="So the team can reach you" type="tel" autoComplete="tel" />
+              <label className="field-label" htmlFor="volunteer-phone">Phone number</label><input id="volunteer-phone" value={phone} onChange={(event) => setPhone(event.target.value)} onBlur={() => setPhoneTouched(true)} maxLength={10} pattern="[0-9]{10}" inputMode="numeric" placeholder="10 digits" type="tel" autoComplete="tel-national" aria-invalid={phoneTouched && !isValidPhone(phone)} aria-describedby="volunteer-phone-help" />
+              <p id="volunteer-phone-help" className={phoneTouched && !isValidPhone(phone) ? 'notice error' : 'claim-footnote'}>Enter 10 digits without a country code.</p>
               {notice && <p className={`notice ${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</p>}
               <button className="claim-button" onClick={handleClaim} disabled={!selectedShelter || Boolean(busyBundleId)}>{busyBundleId === selectedBundle.id ? 'Checking availability…' : pendingClaims.current.has(selectedBundle.id) ? 'Retry same claim' : 'Claim this bundle'} <span>→</span></button>
               <p className="claim-footnote">Your details are shared with the drive team for this delivery.</p>
