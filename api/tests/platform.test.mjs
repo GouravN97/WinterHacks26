@@ -83,7 +83,7 @@ test('offers: nobody has room, so the run is surplus and delivers as planned', (
 test('board: newest events first, capped, and no internal keys leak', () => {
   const items = sampleItems('t');
   for (let i = 0; i < 40; i += 1) {
-    const time = new Date(Date.UTC(2026, 11, 18, 10, i)).toISOString();
+    const time = new Date(Date.UTC(2099, 0, 1, 10, i)).toISOString();
     items.push({ PK: 'DRIVE#t', SK: `EVENT#${time}#x`, time, type: 'claimed', message: `m${i}` });
   }
   const board = buildBoard('t', items);

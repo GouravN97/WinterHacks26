@@ -41,6 +41,7 @@ Until the API is live, build screens against [`api/sample/board.json`](../api/sa
 | `BUSY` | 503 | Retry with the same `runId`; after 3 tries, "Busy, tap again" |
 | `AI_UNAVAILABLE` | 503 | "Couldn't read that message. Fill the form instead." |
 | `SERVER_ERROR` | 500 | Show the message |
+| (none) | 429 | API Gateway's throttle: the body is `{"message":"Too Many Requests"}` with no `code`. Wait a moment and try again. Intake allows about 1 call a second, race test 1 every 2 seconds, reset 1 every 2 seconds, new drive 1 a second; every other route 50 a second |
 
 ## The board
 
