@@ -14,7 +14,7 @@ Everything here except the Bedrock call is deployed from one [`template.yaml`](.
 ```mermaid
 flowchart TB
   subgraph Phones["Phones and laptops"]
-    UI["React app<br/>volunteer, shelter, coordinator, race test"]
+    UI["React app<br/>volunteer, shelter, organizer, race test"]
   end
   subgraph AWS["AWS, ap-south-1"]
     AMP["AWS Amplify Hosting<br/>serves the React app"]
