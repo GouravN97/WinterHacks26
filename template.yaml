@@ -55,6 +55,13 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 100
         ThrottlingRateLimit: 50
+      # The account runs at most 10 Lambdas at once. Keep the costly, unauthenticated routes from
+      # using them all up, so a flood of AI or race-test calls can't block real claims.
+      RouteSettings:
+        'POST /api/drives/{driveId}/intake':    { ThrottlingBurstLimit: 3, ThrottlingRateLimit: 1 }
+        'POST /api/drives/{driveId}/race-test': { ThrottlingBurstLimit: 1, ThrottlingRateLimit: 0.5 }
+        'POST /api/drives/{driveId}/reset':     { ThrottlingBurstLimit: 2, ThrottlingRateLimit: 0.5 }
+        'POST /api/drives':                     { ThrottlingBurstLimit: 5, ThrottlingRateLimit: 1 }
 
   ApiFunction:
     Type: AWS::Serverless::Function
