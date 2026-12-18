@@ -54,7 +54,7 @@ export function rerouteOffers({ needs, runs, shelters }) {
         toShelterId: best?.shelter.id ?? null,
         km: best && Number.isFinite(best.km) ? round1(best.km) : null,
         surplus: !best,
-        since: need.cutAt ?? null, // the coordinator shows "Call driver" 60 s after this
+        since: need.cutAt ?? null, // the organizer shows "Call driver" 60 s after this
       });
     }
   }
