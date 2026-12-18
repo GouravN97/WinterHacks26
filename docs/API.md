@@ -19,7 +19,7 @@ Until the API is live, build screens against [`api/sample/board.json`](../api/sa
 | Reroute | `POST /api/drives/{driveId}/runs/{runId}/reroute` | `fromShelterId, toShelterId` | the run |
 | Confirm delivery | `POST /api/drives/{driveId}/runs/{runId}/deliver` | `shelterId, received` | the run |
 | Change a need | `PUT /api/drives/{driveId}/shelters/{shelterId}/needs/{itemType}` | `oldRequested, requested` | the need |
-| Race test | `POST /api/drives/{driveId}/race-test` | none | `{ sent, won, refused, other, retries, checkOk, problems, ms }` |
+| Race test | `POST /api/drives/{driveId}/race-test` | none | `{ sent, won, winner, refused, other, retries, checkOk, problems, ms }` (`winner` is which of the 20 claims won, 1–20, or 0 if none) |
 | Read a shelter's message | `POST /api/drives/{driveId}/intake` | `shelterId, text` | `{ needs: [{ itemType, requested }], unclear: [...] }`. Writes nothing |
 
 - `runId`: make it once per tap (`crypto.randomUUID()`) and reuse it on every retry. Sending the same claim twice returns the same run.

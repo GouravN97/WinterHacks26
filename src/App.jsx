@@ -4,8 +4,16 @@ import { isApiConfigured, postJson } from '../shared/api.js';
 import VolunteerBoard from './volunteer/VolunteerBoard.jsx';
 import ShelterWorkspace from './shelter/ShelterWorkspace.jsx';
 import OrganizerWorkspace from './organizer/OrganizerWorkspace.jsx';
+import RacePage from './race/RacePage.jsx';
 
 export default function App() {
+  const params = new URLSearchParams(window.location.search);
+  // The race test for the video: /?view=race (uses the demo drive unless ?drive= is given)
+  if (params.get('view') === 'race') return <RacePage driveId={params.get('drive') || 'demo'} />;
+  return <Board />;
+}
+
+function Board() {
   const initialDriveId = new URLSearchParams(window.location.search).get('drive') ?? '';
   const [role, setRole] = useState(() => initialDriveId ? 'volunteer' : '');
   const [driveId, setDriveId] = useState(initialDriveId);
