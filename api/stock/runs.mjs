@@ -250,6 +250,9 @@ export async function changeNeed({ driveId, shelterId, itemType, oldRequested, r
   if (need.requested === requested) return { ...need };
   if (need.requested !== oldRequested) throw new StockError('WRONG_STATUS');
   const delta = requested - oldRequested;
+  // Only used to word the activity message, so a missing shelter record falls back to the id.
+  const shelter = await getItem(driveId, `SHELTER#${shelterId}`);
+  const who = shelter?.name ?? shelterId;
   const now = Date.now();
 
   try {
@@ -267,7 +270,7 @@ export async function changeNeed({ driveId, shelterId, itemType, oldRequested, r
           },
         },
       },
-      eventStep(driveId, 'need_changed', `${itemType}: ${oldRequested} to ${requested}`, need.ttl),
+      eventStep(driveId, 'need_changed', `${who} ${delta < 0 ? 'cut' : 'raised'} ${itemType} from ${oldRequested} to ${requested}`, need.ttl),
     ]);
   } catch (err) {
     if (err.code === 'WRONG_STATUS') {
