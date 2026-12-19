@@ -3,7 +3,7 @@
 // Accepting a reroute is the driver's job (Role 3's screen), so there is no accept button here.
 //
 //  1. Needs attention: offers waiting for a driver. "Call driver" appears after 60 seconds.
-//     If no shelter has room, the offer is marked as surplus (ask the driver to bring the bundle back).
+//     If no shelter has room, the offer is marked as surplus (the driver delivers to the original shelter as planned).
 //  2. The drive at a glance: bundle counts and whether stock adds up.
 //  3. Shelter needs, with "over by N" marked where more is on the way than is needed.
 //  4. Recent activity.
@@ -29,7 +29,7 @@ function OfferCard({ offer, shelters, serverTime }) {
       </p>
       <p style={{ margin: '4px 0' }}>{from?.name ?? 'A shelter'} no longer needs them.</p>
       {offer.surplus || !to ? (
-        <p style={{ margin: '4px 0', fontWeight: 600 }}>Surplus: no shelter needs these right now. Call the driver to bring them back to the collection point.</p>
+        <p style={{ margin: '4px 0', fontWeight: 600 }}>Surplus: no other shelter has room. {from?.name ?? 'The original shelter'} will receive them as planned.</p>
       ) : (
         <p style={{ margin: '4px 0' }}>
           Offered a new destination: <strong>{to.name}</strong>
