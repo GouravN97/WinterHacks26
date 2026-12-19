@@ -90,7 +90,8 @@ async function bedrockConverse({ text }) {
       modelId: process.env.BEDROCK_MODEL_ID ?? 'us.amazon.nova-lite-v1:0',
       system: [{ text: SYSTEM }],
       messages: [{ role: 'user', content: [{ text }] }],
-      toolConfig: { tools: [SET_NEEDS_TOOL] },
+      // Force the tool call. Without toolChoice, Nova Lite sometimes answers in plain text and no toolUse block comes back.
+      toolConfig: { tools: [SET_NEEDS_TOOL], toolChoice: { tool: { name: 'set_needs' } } },
       inferenceConfig: { temperature: 0, maxTokens: 400 },
     }),
   );
