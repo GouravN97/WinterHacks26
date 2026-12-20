@@ -22,6 +22,15 @@ Blanket Run never promises one pile to two people, and never sends blankets nobo
 
 Every change to stock (claim, pick up, deliver, change a need) goes through one set of rules in AWS Lambda. Each change is a single DynamoDB transaction: it checks the ledger and writes everything, or writes nothing. That is what makes a double claim impossible. [CORRECTNESS.md](CORRECTNESS.md) explains why, and [ARCHITECTURE.md](ARCHITECTURE.md) has the diagrams.
 
+### Tech stack
+
+- Front end: React with Vite, hosted on AWS Amplify
+- Back end: Node.js 22 on AWS Lambda (Graviton), behind an Amazon API Gateway HTTP API
+- Data: Amazon DynamoDB, one table, changed only by transactions
+- AI: Amazon Bedrock with Amazon Nova Lite, called through the Converse API with a fixed tool schema
+- Observability: Amazon CloudWatch (embedded metrics, dashboard, alarms) and AWS X-Ray
+- Deployment: AWS SAM, one `template.yaml`
+
 ```
 Browser (React on AWS Amplify Hosting)
    |
