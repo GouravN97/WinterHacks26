@@ -7,8 +7,15 @@ blankets it doesn't need.
 Built on AWS Amplify Hosting, Amazon API Gateway, AWS Lambda, Amazon DynamoDB (transactions), Amazon Bedrock,
 Amazon CloudWatch and AWS X-Ray, all deployed from one [`template.yaml`](template.yaml) with AWS SAM.
 
+- [LIVE APP]: (https://main.d310c23ns79ntc.amplifyapp.com/?drive=demo)
+
+- [WRITE-UP](docs/WRITEUP.md)
+
 - [Architecture](docs/ARCHITECTURE.md)
 - [API contract](docs/API.md)
+
+## Team Baddies
+Gourav Nayak, Thapan K, Rihan Doshi, Sricharan Anand
 
 ## Deploy it yourself
 
